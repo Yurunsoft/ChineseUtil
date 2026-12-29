@@ -121,8 +121,46 @@ var_dump(Chinese::toPinyin($string));
 
 echo '不分割无拼音字符:', PHP_EOL;
 var_dump(Chinese::toPinyin($string, Pinyin::CONVERT_MODE_PINYIN, ' ', false));
+```
 
-// 结果太长，请自行运行代码查看
+以上示例的返回值如下（用 PHP 短数组语法表示）。最外层的键对应所选的转换模式，每个键下都是候选结果列表。多音字可能产生多个候选结果。
+
+```php
+// 全拼
+['pinyin' => [['gong', 'xi', 'fa', 'cai', '！', '1', '2', '3']]];
+
+// 首字母
+['pinyinFirst' => [['g', 'x', 'f', 'c', '！', '1', '2', '3']]];
+
+// 读音
+['pinyinSound' => [['gōng', 'xǐ', 'fā', 'cái', '！', '1', '2', '3']]];
+
+// 读音数字
+['pinyinSoundNumber' => [['gong1', 'xi3', 'fa1', 'cai2', '！', '1', '2', '3']]];
+
+// 自选返回格式，传入空格作为分隔符后，每个候选结果都是字符串
+[
+    'pinyin' => ['gong xi fa cai ！ 1 2 3'],
+    'pinyinSoundNumber' => ['gong1 xi3 fa1 cai2 ！ 1 2 3'],
+];
+
+// 所有结果
+[
+    'pinyin' => [['gong', 'xi', 'fa', 'cai', '！', '1', '2', '3']],
+    'pinyinSound' => [['gōng', 'xǐ', 'fā', 'cái', '！', '1', '2', '3']],
+    'pinyinSoundNumber' => [['gong1', 'xi3', 'fa1', 'cai2', '！', '1', '2', '3']],
+    'pinyinFirst' => [['g', 'x', 'f', 'c', '！', '1', '2', '3']],
+];
+
+// 不分割无拼音字符
+['pinyin' => ['gong xi fa cai ！123']];
+```
+
+如果只需要第一组首字母组成的字符串，可以将第三个参数设为空字符串，再取第一项：
+
+```php
+$result = Chinese::toPinyin('恭喜發財', Pinyin::CONVERT_MODE_PINYIN_FIRST, '');
+$initials = $result['pinyinFirst'][0] ?? ''; // 'gxfc'
 ```
 
 ### 拼音分词
