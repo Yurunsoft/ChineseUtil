@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 __DIR__=$(cd `dirname $0`; pwd)
 
 cd $__DIR__
@@ -18,3 +20,9 @@ do
   docker exec $containerName composer update && break
   n=$[$n+1]
 done
+
+if [ $n -ge 5 ]
+then
+  echo "composer update failed" >&2
+  exit 1
+fi
